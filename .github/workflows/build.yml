@@ -7,7 +7,7 @@ on:
   workflow_dispatch:
   push:
     branches: [main]
-    paths: ["scripts/**", ".github/workflows/**", "config.json"]
+    paths: ["scripts/**", "tests/**", ".github/workflows/**", "config.json"]
 
 permissions:
   contents: write   # to commit last-updated.txt, which keeps the schedule alive
