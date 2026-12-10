@@ -1,0 +1,12 @@
+Scheme Code;Scheme Name;Plan;Option;ISIN Div Payout/ISIN Growth;ISIN Div Reinvestment;Net Asset Value;Date
+Open Ended Schemes ( Equity Scheme - Flexi Cap Fund )
+Alpha Mutual Fund
+100001;Alpha Flexi Cap Fund;Direct Plan;Growth Option;INF000A01AA1;;100.0000;07-Dec-2023
+100001;Alpha Flexi Cap Fund;Direct Plan;Growth Option;INF000A01AA1;;150.2630;10-Dec-2023
+100002;Alpha Flexi Cap Fund;Regular Plan;Growth Option;INF000A01AB9;;90.0000;07-Dec-2023
+100002;Alpha Flexi Cap Fund;Regular Plan;Growth Option;INF000A01AB9;;135.2367;10-Dec-2023
+100003;Alpha Flexi Cap Fund;Direct Plan;IDCW Option;INF000A01AC7;;25.0000;07-Dec-2023
+100003;Alpha Flexi Cap Fund;Direct Plan;IDCW Option;INF000A01AC7;;37.5657;10-Dec-2023
+200001;Beta Liquid Fund;Direct Plan;Growth Option;INF000B01AA0;;1500.0000;07-Dec-2023
+200001;Beta Liquid Fund;Direct Plan;Growth Option;INF000B01AA0;;2253.9444;10-Dec-2023
+100001;Alpha Flexi Cap Fund;Direct Plan;Growth Option;INF000A01AA1;;1.0;11-Dec-2023
