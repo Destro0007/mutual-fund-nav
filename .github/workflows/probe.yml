@@ -1,0 +1,11 @@
+name: Probe AMFI data
+on: [push, workflow_dispatch]
+jobs:
+  probe:
+    runs-on: ubuntu-latest
+    steps:
+      - run: |
+          curl -fsSL -m 60 -o nav.txt https://portal.amfiindia.com/spages/NAVAll.txt || curl -fsSL -m 60 -o nav.txt https://www.amfiindia.com/spages/NAVAll.txt
+          wc -lc nav.txt; head -12 nav.txt; echo ...; grep -c ';' nav.txt
+          curl -fsSL -m 120 -o h.txt "https://portal.amfiindia.com/DownloadNAVHistoryReport_Po.aspx?frmdt=01-Dec-2025" ; wc -lc h.txt; head -8 h.txt
+          curl -fsSL -m 120 -o h2.txt "https://portal.amfiindia.com/DownloadNAVHistoryReport_Po.aspx?frmdt=01-Dec-2020&todt=03-Dec-2020" ; wc -lc h2.txt; head -8 h2.txt
