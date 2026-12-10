@@ -1,0 +1,86 @@
+name: Update NAV site
+
+on:
+  schedule:
+    - cron: "45 18 * * 1-6"   # 12:15 AM IST Tue-Sun, after AMFI publishes the day's NAVs
+    - cron: "30 3 * * 1-6"    # 9:00 AM IST, catches late NAV updates
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: ["scripts/**", ".github/workflows/**", "config.json"]
+
+permissions:
+  contents: write   # to commit last-updated.txt, which keeps the schedule alive
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  build-and-deploy:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    environment:
+      name: github-pages
+      url: ${{ steps.deploy.outputs.page_url }}
+    env:
+      SITE_URL: https://${{ github.repository_owner }}.github.io/${{ github.event.repository.name }}
+      # Optional overrides of config.json, set in repo Settings > Secrets and variables > Actions > Variables
+      REFERRAL_URL: ${{ vars.REFERRAL_URL }}
+      UPI_ID: ${{ vars.UPI_ID }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install QR code library
+        run: pip install segno==1.6.1
+
+      - name: Run tests
+        run: python -m unittest discover -s tests -v
+
+      - name: Download NAVs from AMFI
+        run: python scripts/fetch.py data
+
+      - name: Build site
+        run: python scripts/build.py data site pages-manifest.json
+
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: site
+
+      - id: deploy
+        uses: actions/deploy-pages@v4
+
+      - name: Load list of pages sent to search engines last time
+        uses: actions/cache/restore@v4
+        with:
+          path: indexnow-sent.json
+          key: indexnow-${{ github.run_id }}
+          restore-keys: indexnow-
+
+      - name: Tell Bing and Yandex about new or changed pages (IndexNow)
+        continue-on-error: true
+        run: |
+          sleep 60   # give GitHub Pages a minute to serve the new key file
+          python scripts/indexnow.py pages-manifest.json indexnow-sent.json
+
+      - name: Save list of pages sent
+        if: always()
+        uses: actions/cache/save@v4
+        with:
+          path: indexnow-sent.json
+          key: indexnow-${{ github.run_id }}
+
+      - name: Record build date (keeps scheduled runs from being disabled after 60 days)
+        run: |
+          date -u +%F > last-updated.txt
+          git config user.name "github-actions[bot]"
+          git config user.email "41898932+github-actions[bot]@users.noreply.github.com"
+          git add last-updated.txt
+          git commit -m "Daily update $(date -u +%F)" || echo "No change"
+          git pull --rebase -q && git push

@@ -1,0 +1,5 @@
+data/
+site/
+__pycache__/
+pages-manifest.json
+indexnow-sent.json
