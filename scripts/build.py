@@ -197,6 +197,14 @@ r.innerHTML=m.map(d=>'<a href="{sc.SITE_URL}/fund/'+d[1]+'.html">'+d[0].replace(
     if manifest:
         with open(manifest, "w") as fh:
             json.dump(hashes, fh, separators=(",", ":"))
+    # Health check in the log: how many funds got each return, and a few well-known funds
+    for lb in PERIODS:
+        vals = sorted(f["ret"][lb] for f in funds if f["ret"][lb] is not None)
+        if vals:
+            print(f"{lb}: {len(vals)} funds, median {vals[len(vals) // 2]:+.2f}%")
+    for f in funds:
+        if f["code"] in ("122639", "120503", "118989"):
+            print("Sample:", f["display"], f["nav"], {k: None if v is None else round(v, 2) for k, v in f["ret"].items()})
     print(f"Built {len(urls)} pages: {len(funds)} funds, {len(by_cat)} categories, {len(by_amc)} fund houses")
 
 
