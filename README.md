@@ -3,17 +3,18 @@
 A free, fully automated website with today's NAV and 1-day to 5-year returns for every Indian
 mutual fund scheme (about 14,500). GitHub Actions downloads AMFI's public NAV files every night,
 rebuilds a page per scheme, per category ("best flexi cap funds") and per fund house, and publishes
-to GitHub Pages. Nothing costs money and nothing needs doing after setup.
+to Cloudflare Pages. Nothing costs money and nothing needs doing after setup.
 
-## One-time setup
+## Where it runs
 
-1. **Make the repo public**: Settings > General > Danger Zone > Change visibility > Public.
-2. **Turn on Pages**: Settings > Pages > Source: **GitHub Actions**.
-3. **First run**: Actions > "Update NAV site" > Run workflow (about 5 minutes).
-   Live at `https://destro0007.github.io/mutual-fund-nav/`.
-4. **Google**: Search Console > Add property > URL prefix > the address above > HTML tag.
-   Put the tag in `GOOGLE_SITE_VERIFICATION` in `config.json`, wait for the rebuild, click Verify,
-   then submit `sitemap.xml`. Bing and Yandex are notified automatically through IndexNow.
+Live at **https://mf-nav-today.pages.dev** (the exact address is printed in each deploy run's summary).
+The nightly build and deploy runs in the private repo `Destro0007/exam-photo-resizer`
+(workflow "Deploy MF NAV Today site"), because that repo holds the Cloudflare token. It checks out
+this public repo, so any change merged here goes live on the next nightly run.
+
+**Google**: Search Console > Add property > URL prefix > the live address > HTML tag. Put the code in
+`GOOGLE_SITE_VERIFICATION` in `config.json`, wait for the next deploy, click Verify, then submit
+`sitemap.xml`. Bing and Yandex are notified automatically through IndexNow.
 
 ## Money settings (`config.json`)
 
@@ -25,7 +26,7 @@ to GitHub Pages. Nothing costs money and nothing needs doing after setup.
 | `GOOGLE_SITE_VERIFICATION` / `BING_SITE_VERIFICATION` | Search-console ownership tags |
 | `INDEXNOW_KEY` | Key for IndexNow (Bing, Yandex); keep as is |
 
-Editing `config.json` on GitHub rebuilds the site automatically.
+Edits to `config.json` go live with the next nightly deploy.
 
 ## How it works
 
