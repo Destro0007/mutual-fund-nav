@@ -118,9 +118,9 @@ def main(data, out, manifest=None):
         rets = "".join(f"<th class=n>{lb}</th>" for lb in PERIODS)
         retv = "".join(pct(f["ret"][lb]) for lb in PERIODS)
         prev = f["ret"]["1D"]
-        chg = "" if prev is None else f' <span class="{"up" if prev >= 0 else "down"}">{prev:+.2f}% today</span>'
+        chg = "" if prev is None else f' <span class="pill {"up" if prev >= 0 else "down"}">{"▲" if prev >= 0 else "▼"} {abs(prev):.2f}% today</span>'
         body = (f'<h1>{html.escape(f["display"])} NAV today</h1>'
-                f'<p><span class="big">₹{f["nav"]:,.4f}</span>{chg}<br><span class="muted">NAV date {f["date"].strftime("%d %b %Y")}</span></p>'
+                f'<div class="hero"><span class="muted">Latest NAV</span><br><span class="big">₹{f["nav"]:,.4f}</span>{chg}<br><span class="muted">NAV date {f["date"].strftime("%d %b %Y")}</span></div>'
                 f'<h2>Returns</h2><table><tr>{rets}</tr><tr>{retv}</tr></table>'
                 f'<p class="muted">Up to 6 months: absolute return. 1, 3 and 5 years: yearly compounded return (CAGR).</p>'
                 f'<h2>Scheme details</h2><table>'
@@ -170,8 +170,10 @@ r.innerHTML=m.map(d=>'<a href="{sc.SITE_URL}/fund/'+d[1]+'.html">'+d[0].replace(
                    for a, v in sorted(by_amc.items()))
     write("index.html", f"Mutual fund NAV today ({updated}): all {len(funds):,} schemes",
           f"<h1>Mutual fund NAV today</h1><p>Latest NAV and returns for all {len(funds):,} Indian mutual fund schemes, "
-          f"updated every evening from AMFI. Latest NAV date: {updated}.</p>{search}"
-          f'<h2 id="categories">By category</h2><ul>{cats}</ul><h2 id="amcs">By fund house</h2><ul>{amcs}</ul>',
+          f"updated every evening from AMFI.</p>"
+          f'<div class="stats"><span><b>{len(funds):,}</b>schemes</span><span><b>{len(by_cat)}</b>categories</span>'
+          f'<span><b>{len(by_amc)}</b>fund houses</span><span><b>{updated}</b>NAV date</span></div>{search}'
+          f'<h2 id="categories">By category</h2><ul class="grid">{cats}</ul><h2 id="amcs">By fund house</h2><ul class="grid">{amcs}</ul>',
           "Today's NAV and 1, 3, 5 year returns of every Indian mutual fund, updated daily from AMFI.", "home")
 
     with open(os.path.join(out, "404.html"), "w", encoding="utf-8") as fh:
