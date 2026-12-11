@@ -126,6 +126,17 @@ footer{max-width:1000px;margin:3rem auto 0;padding:1.2rem 1rem 2rem;font-size:.8
 @keyframes flow{to{background-position:0 0,300% 0}}@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}"""
 
 
+# Sister sites (all free, same owner): shown in the footer so visitors find the others.
+NETWORK = [
+    ("🏦", "IFSC code finder", "https://destro0007.github.io/ifsc-code-finder/"),
+    ("📸", "Exam photo &amp; signature resizer", "https://exam-photo-resizer.pages.dev/"),
+    ("🧾", "UPI QR poster maker", "https://upi-qr-maker.pages.dev/"),
+    ("📰", "Daily current affairs PDF", "https://daily-current-affairs-pdf.pages.dev/"),
+    ("🌫️", "India AQI today", "https://india-aqi-today.pages.dev/"),
+]
+NETWORK_HTML = " · ".join(f'<a href="{u}" rel="noopener">{e} {n}</a>' for e, n, u in NETWORK)
+
+
 def _wrap_tables(body):
     """Let wide tables scroll sideways on phones."""
     return body.replace("<table>", '<div class="tw"><table>').replace("</table>", "</table></div>")
@@ -141,4 +152,4 @@ def page(title, body, desc, key, updated):
 <footer><p>NAV data from <a href="https://www.amfiindia.com/">AMFI</a>, updated {updated}. Returns are calculated from
 published NAVs and may differ slightly from fund factsheets. Past performance does not guarantee future returns.
 This site is for information only and is not investment advice. Mutual fund investments are subject to market risks;
-read all scheme-related documents carefully.</p></footer></body></html>"""
+read all scheme-related documents carefully.</p><p><b>More free tools:</b> {NETWORK_HTML}</p></footer></body></html>"""

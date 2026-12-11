@@ -164,6 +164,28 @@ async function load(){{if(!D){{D=await (await fetch('{sc.SITE_URL}/search.json')
 q.addEventListener('focus',load);q.addEventListener('input',async()=>{{await load();const w=q.value.toLowerCase().split(/\\s+/).filter(Boolean);
 if(!w.length){{r.innerHTML='';return}}const m=D.filter(d=>{{const n=d[0].toLowerCase();return w.every(x=>n.includes(x))}}).slice(0,25);
 r.innerHTML=m.map(d=>'<a href="{sc.SITE_URL}/fund/'+d[1]+'.html">'+d[0].replace(/</g,'&lt;')+'</a>').join('')||'No match'}});</script>"""
+    # Today's biggest moves: direct-plan growth equity funds that have today's NAV
+    eq = [f for f in funds if f["ret"]["1D"] is not None and f["date"] == latest and is_growth(f)
+          and "equity" in (f["category"] or "").lower() and "direct" in f"{f['plan']} {f['name']}".lower()]
+    eq.sort(key=lambda f: -f["ret"]["1D"])
+    gainers, losers = eq[:5], eq[::-1][:5]
+    short = lambda f: re.sub(r"\s*[-–]?\s*\b(direct|growth)\b(\s+(plan|option))?", "", f["display"], flags=re.I).strip(" -–")
+    mv = lambda rows: "".join(f'<tr><td><a href="{sc.SITE_URL}/fund/{f["slug"]}.html">{html.escape(short(f))}</a></td>'
+                              f'{pct(f["ret"]["1D"])}<td class=n>{f["nav"]:,.2f}</td></tr>' for f in rows)
+    movers = (f'<h2 id="movers">Biggest moves today ({updated})</h2><p class="muted">Equity funds, direct plan, growth option. '
+              f'One day\'s move says little about a fund: compare 3 and 5 year returns before you invest.</p>'
+              f'<table><tr><th>Top gainers</th><th class=n>1 day</th><th class=n>NAV</th></tr>{mv(gainers)}</table>'
+              f'<table><tr><th>Top fallers</th><th class=n>1 day</th><th class=n>NAV</th></tr>{mv(losers)}</table>') if len(eq) >= 10 else ""
+    if eq:
+        ln = lambda n, f: f"{n}. {short(f)}: {f['ret']['1D']:+.2f}%"
+        text = "\n".join([f"📈 Mutual fund NAV · {updated}", "", "🟢 Top equity gainers today"]
+                         + [ln(n, f) for n, f in enumerate(gainers, 1)] + ["", "🔴 Top fallers"]
+                         + [ln(n, f) for n, f in enumerate(losers, 1)]
+                         + ["", "Direct plan, growth option. Not investment advice.", "Check any fund's NAV and returns:", sc.SITE_URL + "/"])
+        post = {"id": f"nav-{latest.isoformat()}", "date": latest.isoformat(), "photo": None, "text": text[:1024],
+                "button": {"text": "🔎 Find your fund", "url": sc.SITE_URL + "/"}, "polls": []}
+        with open(os.path.join(out, "post.json"), "w", encoding="utf-8") as fh:
+            json.dump({"site": sc.SITE_URL, "posts": [post] if len(eq) >= 10 else []}, fh, ensure_ascii=False, indent=1)
     cats = "".join(f'<li><a href="{sc.SITE_URL}/category/{cat_slug[c]}.html">{html.escape(c)}</a> ({len(v)})</li>'
                    for c, v in sorted(by_cat.items()))
     amcs = "".join(f'<li><a href="{sc.SITE_URL}/amc/{amc_slug[a]}.html">{html.escape(a)}</a> ({len(v)})</li>'
@@ -172,7 +194,7 @@ r.innerHTML=m.map(d=>'<a href="{sc.SITE_URL}/fund/'+d[1]+'.html">'+d[0].replace(
           f"<h1>Mutual fund NAV today</h1><p>Latest NAV and returns for all {len(funds):,} Indian mutual fund schemes, "
           f"updated every evening from AMFI.</p>"
           f'<div class="stats"><span><b>{len(funds):,}</b>schemes</span><span><b>{len(by_cat)}</b>categories</span>'
-          f'<span><b>{len(by_amc)}</b>fund houses</span><span><b>{updated}</b>NAV date</span></div>{search}'
+          f'<span><b>{len(by_amc)}</b>fund houses</span><span><b>{updated}</b>NAV date</span></div>{search}{movers}'
           f'<h2 id="categories">By category</h2><ul class="grid">{cats}</ul><h2 id="amcs">By fund house</h2><ul class="grid">{amcs}</ul>',
           "Today's NAV and 1, 3, 5 year returns of every Indian mutual fund, updated daily from AMFI.", "home")
 
