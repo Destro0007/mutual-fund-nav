@@ -152,4 +152,4 @@ def page(title, body, desc, key, updated):
 <footer><p>NAV data from <a href="https://www.amfiindia.com/">AMFI</a>, updated {updated}. Returns are calculated from
 published NAVs and may differ slightly from fund factsheets. Past performance does not guarantee future returns.
 This site is for information only and is not investment advice. Mutual fund investments are subject to market risks;
-read all scheme-related documents carefully.</p><p><b>More free tools:</b> {NETWORK_HTML}</p></footer></body></html>"""
+read all scheme-related documents carefully.</p><p><b>📘 Exam &amp; job kits:</b> <a href=https://topmate.io/gulzar_ahmed14 rel=noopener>2027 exam planner, fresher resume kit, 90 AI prompts (from ₹49)</a><br><b>More free tools:</b> {NETWORK_HTML}</p></footer></body></html>"""
